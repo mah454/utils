@@ -82,4 +82,18 @@ public class DateTimeUtils {
         simpleDateFormat.setTimeZone(calendar.getTimeZone());
         return simpleDateFormat.format(calendar.getTime());
     }
+
+    public static Calendar toCalendar(Date date, TimeZone timeZone, Locale locale, CalendarType type) {
+        if (date == null || locale == null || type == null) {
+            throw new IllegalArgumentException("Invalid calendar arguments");
+        }
+
+        TimeZone tz = timeZone == null ? TimeZone.getDefault() : timeZone;
+        ULocale uLocale = new ULocale("%s@calendar=%s".formatted(locale.toString(), type.getValue()));
+
+        Calendar calendar = Calendar.getInstance(tz, uLocale);
+        calendar.setTime(date);
+
+        return calendar;
+    }
 }
