@@ -2,6 +2,7 @@ package ir.moke.utils;
 
 import ir.moke.MokeException;
 
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
@@ -17,7 +18,7 @@ public class StringUtils {
     private static final String ALPHABETIC_CAPITAL = ALPHABETIC.toUpperCase();
     private static final String ALL_CHARACTERS = ALPHABETIC + ALPHABETIC_CAPITAL + NUMBERS;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-    private static final String MODULE_NAME_PATTERN = "^[A-Za-z0-9_.-]+$";
+    private static final String NAME_PATTERN = "^[A-Za-z0-9_.-]+$";
 
     public static String formatSize(long v) {
         if (v < 1024) return v + " B";
@@ -132,7 +133,18 @@ public class StringUtils {
         return firstPart + "..." + lastPart;
     }
 
-    public static boolean isValidModuleName(String name) {
-        return !isEmpty(name) && name.matches(MODULE_NAME_PATTERN);
+    public static boolean isValidName(String name) {
+        return !isEmpty(name) && name.matches(NAME_PATTERN);
+    }
+
+    public static boolean isHttpUrl(String url) {
+        if (isEmpty(url)) return false;
+
+        try {
+            URI uri = URI.create(url);
+            return ("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme())) && uri.getHost() != null;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
