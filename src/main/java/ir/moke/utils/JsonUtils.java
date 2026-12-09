@@ -47,6 +47,11 @@ public class JsonUtils {
         return objectMapper.writeValueAsString(o);
     }
 
+    public static byte[] toBytes(Object o) throws JsonProcessingException {
+        return objectMapper.writeValueAsBytes(o);
+    }
+
+
     public static <T> T toObject(String str, Class<T> clazz) throws JsonProcessingException {
         return objectMapper.readValue(str, clazz);
     }
