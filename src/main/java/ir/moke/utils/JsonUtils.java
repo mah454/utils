@@ -121,6 +121,10 @@ public class JsonUtils {
         return objectMapper.readTree(str);
     }
 
+    public static <T> T treeToValue(JsonNode node, Class<T> clazz) {
+        return objectMapper.treeToValue(node, clazz);
+    }
+
     public static boolean isNullOrEmpty(JsonNode node) {
         return node.isNull() && node.isEmpty();
     }
