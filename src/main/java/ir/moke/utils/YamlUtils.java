@@ -1,18 +1,10 @@
 package ir.moke.utils;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
-import ir.moke.MokeException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.type.CollectionType;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -24,43 +16,38 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
+import static tools.jackson.core.StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION;
+import static tools.jackson.databind.DeserializationFeature.*;
+import static tools.jackson.databind.MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_WITH_ZONE_ID;
+import static tools.jackson.databind.cfg.EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL;
+
 public class YamlUtils {
 
     private static final ObjectMapper objectMapper;
 
     static {
-        objectMapper = new ObjectMapper(new YAMLFactory());
-
-        objectMapper.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
-        objectMapper.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        objectMapper.configure(DeserializationFeature.USE_JAVA_ARRAY_FOR_JSON_ARRAY, true);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES, false);
-        objectMapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
-
-        objectMapper.registerModule(new ParameterNamesModule(JsonCreator.Mode.PROPERTIES));
-        objectMapper.registerModule(new JavaTimeModule());
-
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        objectMapper.enable(SerializationFeature.WRITE_DATES_WITH_ZONE_ID);
-
-        objectMapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
+        objectMapper = YAMLMapper.builder()
+                .enable(ACCEPT_CASE_INSENSITIVE_ENUMS)
+                .enable(INCLUDE_SOURCE_IN_LOCATION)
+                .enable(ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .enable(USE_JAVA_ARRAY_FOR_JSON_ARRAY)
+                .disable(FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(FAIL_ON_IGNORED_PROPERTIES)
+                .enable(READ_UNKNOWN_ENUM_VALUES_AS_NULL)
+                .disable(WRITE_DATES_AS_TIMESTAMPS)
+                .enable(WRITE_DATES_WITH_ZONE_ID)
+                .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
+                .build();
     }
 
     public static String toYaml(Object o) {
-        try {
-            return objectMapper.writeValueAsString(o);
-        } catch (JsonProcessingException e) {
-            throw new MokeException(e);
-        }
+        return objectMapper.writeValueAsString(o);
     }
 
     public static <T> T toObject(String str, Class<T> clazz) {
-        try {
-            return objectMapper.readValue(str, clazz);
-        } catch (JsonProcessingException e) {
-            throw new MokeException(e);
-        }
+        return objectMapper.readValue(str, clazz);
     }
 
     public static <T> T toObject(byte[] bytes, Class<T> clazz) {
@@ -68,48 +55,32 @@ public class YamlUtils {
     }
 
     public static <T> T toObject(File file, Class<T> clazz) {
-        try {
-            return objectMapper.readValue(file, clazz);
-        } catch (IOException e) {
-            throw new MokeException(e);
-        }
+        return objectMapper.readValue(file, clazz);
     }
 
     public static <T> T toObject(Path path, Class<T> clazz) {
-        try {
-            return objectMapper.readValue(path.toFile(), clazz);
-        } catch (IOException e) {
-            throw new MokeException(e);
-        }
+        return objectMapper.readValue(path.toFile(), clazz);
     }
 
-    public static <T> List<T> toList(String str, Class<T> elementType) throws JsonProcessingException {
+    public static <T> List<T> toList(String str, Class<T> elementType) {
         CollectionType type = objectMapper.getTypeFactory().constructCollectionType(List.class, elementType);
         return objectMapper.readValue(str, type);
     }
 
-    public static <T> Set<T> toSet(String str, Class<T> elementType) throws JsonProcessingException {
+    public static <T> Set<T> toSet(String str, Class<T> elementType) {
         CollectionType type = objectMapper.getTypeFactory().constructCollectionType(Set.class, elementType);
         return objectMapper.readValue(str, type);
     }
 
     public static void writeToFile(File file, Object object) {
-        try {
-            objectMapper.writeValue(file, object);
-        } catch (IOException e) {
-            throw new MokeException(e);
-        }
+        objectMapper.writeValue(file, object);
     }
 
     public static Properties loadAsProperties(File file) {
         Properties props = new Properties();
-        try {
-            Map<String, Object> yamlMap = objectMapper.readValue(file, new TypeReference<>() {
-            });
-            flattenMap("", yamlMap, props);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        Map<String, Object> yamlMap = objectMapper.readValue(file, new TypeReference<>() {
+        });
+        flattenMap("", yamlMap, props);
         return props;
     }
 
