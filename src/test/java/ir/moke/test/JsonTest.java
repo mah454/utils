@@ -1,12 +1,11 @@
 package ir.moke.test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import ir.moke.utils.JsonUtils;
 
 import java.util.List;
 
 public class JsonTest {
-    static void main() throws JsonProcessingException {
+    static void main() {
 
         String json = """
                 [

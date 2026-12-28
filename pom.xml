@@ -31,7 +31,7 @@
     </scm>
 
     <properties>
-        <jackson.version>2.20.0</jackson.version>
+        <jackson.version>3.3.1</jackson.version>
         <common-codec.version>1.20.0</common-codec.version>
         <bouncycastle.version>1.80</bouncycastle.version>
         <icu.version>77.1</icu.version>
@@ -48,19 +48,19 @@
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>3.3.1</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
-            <version>3.3.1</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>3.3.1</version>
+            <version>${jackson.version}</version>
         </dependency>
-        
+
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -101,7 +101,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
-                <version>3.3.1</version>
+                <version>3.4.0</version>
                 <executions>
                     <execution>
                         <id>attach-sources</id>
