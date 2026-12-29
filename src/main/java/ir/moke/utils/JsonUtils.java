@@ -85,6 +85,10 @@ public class JsonUtils {
         return objectMapper.readValue(str, javaType);
     }
 
+    public static <T> T toObject(String str, JavaType javaType) {
+        return objectMapper.readValue(str, javaType);
+    }
+
     public static <T> HashMap<String, T> toMap(String str, Class<? extends Map<String, T>> mapClassType, Class<T> genericType) {
         MapType mapType = objectMapper.getTypeFactory().constructMapType(mapClassType, String.class, genericType);
         return objectMapper.readValue(str, mapType);
